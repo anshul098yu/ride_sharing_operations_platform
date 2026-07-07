@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ingestion-config
+data:
+  ADLS_CONTAINER: macro-project-team10
+  LOG_LEVEL: INFO
+  ADLS_ACCOUNT_NAME: adlsgen2detraining2026   # ✅ ADD THIS

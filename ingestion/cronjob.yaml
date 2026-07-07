@@ -1,0 +1,36 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: ingest-trips-cronjob
+spec:
+  schedule: "0 1 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: trips-ingestion
+              image: python:3.9
+              command: ["python", "-c", "print('Daily ingestion running')"]
+
+              env:
+                - name: ADLS_CONTAINER
+                  valueFrom:
+                    configMapKeyRef:
+                      name: ingestion-config
+                      key: ADLS_CONTAINER
+
+                - name: LOG_LEVEL
+                  valueFrom:
+                    configMapKeyRef:
+                      name: ingestion-config
+                      key: LOG_LEVEL
+
+                - name: ADLS_CONNECTION_STRING
+                  valueFrom:
+                    secretKeyRef:
+                      name: ingestion-secret
+                      key: ADLS_CONNECTION_STRING

@@ -1,0 +1,40 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ingest-trips-job
+  namespace: default
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: ingest-trips
+          image: anshul098yu/rideco-ingest:latest
+          imagePullPolicy: Always
+          command: ["python", "upload_trips.py", "--all"]
+
+          env:
+            - name: ADLS_CONTAINER
+              valueFrom:
+                configMapKeyRef:
+                  name: ingestion-config
+                  key: ADLS_CONTAINER
+
+            - name: LOG_LEVEL
+              valueFrom:
+                configMapKeyRef:
+                  name: ingestion-config
+                  key: LOG_LEVEL
+
+            - name: ADLS_ACCOUNT_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: ingestion-config
+                  key: ADLS_ACCOUNT_NAME
+
+            - name: ADLS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: rideco-ingest-secret
+                  key: ADLS_CONNECTION_STRING
